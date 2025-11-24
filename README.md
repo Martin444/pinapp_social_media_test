@@ -11,8 +11,10 @@ lib/
 ├── main.dart                    # Punto de entrada con ProviderScope
 ├── app.dart                     # Configuración de MaterialApp
 ├── core/                        # Utilidades y código compartido
-│   └── exceptions/              # Excepciones personalizadas
-│       └── network_exception.dart
+│   ├── exceptions/              # Excepciones personalizadas
+│   │   └── network_exception.dart
+│   └── platform/                # Comunicación con código nativo
+│       └── comment_channel.dart
 ├── features/                    # Módulos por funcionalidad
 │   └── posts/
 │       ├── data/                # Capa de datos
@@ -23,10 +25,15 @@ lib/
 │       ├── providers/           # ViewModels (State Management)
 │       │   └── posts_provider.dart
 │       └── presentation/        # Capa de UI
-│           ├── screens/         # Pantallas
-│           │   └── post_list_screen.dart
+│           ├── screens/         # Pantallas (Templates)
+│           │   ├── post_list_screen.dart
+│           │   └── post_detail_screen.dart
 │           └── widgets/         # Widgets reutilizables (Atomic Design)
-│               └── post_item.dart
+│               ├── post_item.dart
+│               ├── post_header.dart
+│               ├── post_content.dart
+│               ├── comment_item.dart
+│               └── comments_section.dart
 ```
 
 ### Principios aplicados
@@ -106,7 +113,7 @@ flutter run -d chrome
 - Repository pattern para datos
 - ListView con manejo de estados (loading/error/data)
 - Widget PostItem siguiendo atomic design
-- Preparado para sistema de likes
+- Sistema de likes integrado con postsLikesProvider
 
 ### ✅ Historia 2: Buscador de posts
 - TextField expansible en AppBar
@@ -116,8 +123,38 @@ flutter run -d chrome
 - Mensajes contextuales sin resultados
 - Botón para limpiar búsqueda
 
-### 🚧 Historia 3: Navegación a detalle
-*(En desarrollo)*
+### ✅ Historia 3: Navegación a detalle
+- Navegación con Navigator.push pasando objeto Post
+- Hero animation en título del post para transición fluida
+- PostDetailScreen modular con componentes separados:
+  - **PostHeader**: Título con Hero, metadata (userId, postId), chip de like
+  - **PostContent**: Body del post con formato legible
+  - **CommentsSection**: Sección de comentarios funcional
+- Botón de like funcional en AppBar
+- Sincronización de estado con postsLikesProvider
+- UI coherente con Material Design 3
+
+### ✅ Historia 4: Obtención de comentarios (nativo)
+- **MethodChannel** configurado: `com.pinapp.social/comments`
+- **Android (Kotlin)**: 
+  - MainActivity con MethodChannel handler
+  - Petición HTTP nativa usando Kotlin Coroutines
+  - URL: `https://jsonplaceholder.typicode.com/comments?postId={id}`
+  - Serialización JSON a Map<String, Any>
+- **iOS (Swift)**:
+  - AppDelegate con FlutterMethodChannel handler
+  - Petición HTTP nativa usando URLSession
+  - Serialización JSON en background thread
+- **Flutter**:
+  - Modelo `Comment` con Freezed (id, postId, name, email, body)
+  - `CommentChannel` class para invocar código nativo
+  - `commentsProvider` con Riverpod (FutureProvider family)
+  - `CommentItem` widget (molécula) para mostrar comentario individual
+  - `CommentsSection` con estados: loading, error, empty, data
+  - Manejo de errores con PlatformException
+
+### 🚧 Historia 5: Like en detalle
+*(Siguiente)*
 
 ## 📁 Estructura de Providers (Riverpod)
 
@@ -137,16 +174,24 @@ Future<List<Post>> filteredPosts(FilteredPostsRef ref) async
 // Provider de likes (Notifier)
 @riverpod
 class PostsLikes extends _$PostsLikes
+
+// Provider de comentarios desde código nativo (FutureProvider family)
+@riverpod
+Future<List<Comment>> comments(CommentsRef ref, int postId) async
 ```
 
 ## 🎨 Diseño y UX
 
 - **Material Design 3**: UI moderna y consistente
 - **Tema personalizado**: ColorScheme con deepPurple
+- **Atomic Design**: Widgets organizados en átomos, moléculas y organismos
+- **Hero Animations**: Transiciones fluidas entre pantallas
 - **Cards con elevación**: Mejor jerarquía visual
 - **Estados de carga**: Spinners y mensajes informativos
-- **Error handling**: Mensajes claros con opción de reintentar
+- **Error handling**: Mensajes claros con estados de error descriptivos
+- **Empty states**: Placeholders informativos cuando no hay datos
 - **Responsive**: Adaptable a diferentes tamaños de pantalla
+- **Platform Integration**: Comunicación nativa con Android/iOS mediante MethodChannel
 
 ## 🧪 Testing
 
@@ -180,6 +225,13 @@ En un proyecto empresarial grande, se agregarían:
 - `domain/usecases/` - Casos de uso
 - `data/datasources/` - Remote y Local
 
+### ¿Por qué MethodChannel para comentarios?
+- **Requisito de prueba técnica**: Historia 4 requiere código nativo
+- **Platform-specific APIs**: Demuestra integración con código nativo Android/iOS
+- **HTTP nativo**: Uso de librerías nativas (URLSession en iOS, URL en Android)
+- **Background threads**: Manejo correcto de threads (Coroutines/DispatchQueue)
+- **Production-ready**: Manejo de errores y serialización robusta
+
 ## 🔧 Comandos Útiles
 
 ```bash
@@ -197,13 +249,53 @@ dart format .
 
 # Regenerar código generado
 dart run build_runner watch --delete-conflicting-outputs
+
+# Ejecutar en Android
+flutter run -d android
+
+# Ejecutar en iOS (requiere macOS)
+flutter run -d ios
 ```
 
 ## 📦 API Utilizada
 
 **JSONPlaceholder** - API REST de prueba
 - Posts: `https://jsonplaceholder.typicode.com/posts`
-- Comments: `https://jsonplaceholder.typicode.com/comments?postId={id}`
+- Comments: `https://jsonplaceholder.typicode.com/comments?postId={id}` (consumida desde código nativo)
+
+## 🏆 Características Destacadas
+
+### 🎯 Code Generation
+- Freezed para modelos inmutables
+- Riverpod code generation para providers type-safe
+- JSON serialization automática
+- 65+ archivos generados automáticamente
+
+### 🔄 State Management
+- Riverpod con annotations
+- Providers reactivos con invalidación automática
+- Estado global de likes sincronizado
+- FutureProvider family para comentarios por postId
+
+### 📱 Platform Integration
+- MethodChannel bidireccional Flutter ↔ Native
+- HTTP requests nativos en Kotlin (Android) y Swift (iOS)
+- Background thread handling (Coroutines/DispatchQueue)
+- Error handling robusto con PlatformException
+
+### 🎨 UI/UX
+- Atomic Design: componentes modulares y reutilizables
+- Hero animations para transiciones fluidas
+- Material Design 3 con tema personalizado
+- Estados reactivos: loading, error, empty, data
+- Responsive design adaptable
+
+### 📐 Architecture
+- Repository Pattern + MVVM
+- Separation of concerns: Data, ViewModel, View
+- Dependency Injection con Riverpod
+- Single Responsibility Principle
+- Testability-first approach
 
 ## 👨‍💻 Autor
 

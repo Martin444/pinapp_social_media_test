@@ -1,6 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../data/models/post_model.dart';
+import '../data/models/comment_model.dart';
 import '../data/repositories/post_repository.dart';
+import '../../../core/platform/comment_channel.dart';
 
 part 'posts_provider.g.dart';
 
@@ -91,4 +93,11 @@ class PostsLikes extends _$PostsLikes {
   bool isLiked(int postId) {
     return state[postId] ?? false;
   }
+}
+
+/// Provider que obtiene los comentarios de un post desde código nativo.
+/// Usa MethodChannel para invocar código nativo (Android/iOS).
+@riverpod
+Future<List<Comment>> comments(CommentsRef ref, int postId) async {
+  return CommentChannel.getComments(postId);
 }
