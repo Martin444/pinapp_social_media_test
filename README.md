@@ -1,6 +1,15 @@
 # PinApp Social Media - Prueba Técnica
 
-Una aplicación Flutter que consume la API de JSONPlaceholder para mostrar posts, permitir búsquedas y gestionar likes.
+Una aplicación Flutter que consume la API de JSONPlaceholder para mostrar posts, permitir búsquedas y gestionar likes. Implementa una arquitectura escalable con gestión de configuración mediante variables de entorno.
+
+## ✨ Características Destacadas
+
+- 🔧 **Gestión de Configuración por Variables de Entorno**: URLs de API, colores de tema y configuraciones sin recompilar
+- 🏗️ **Arquitectura Limpia**: Repository Pattern + MVVM con Riverpod
+- 🎨 **Atomic Design**: Componentes reutilizables y modulares
+- 🌓 **Soporte de Temas**: Claro/Oscuro/Sistema configurables
+- 🔄 **Estado Reactivo**: Con Riverpod y code generation
+- 📱 **Platform Channels**: Comunicación con código nativo Android
 
 ## 🏗️ Arquitectura
 
@@ -11,8 +20,15 @@ lib/
 ├── main.dart                    # Punto de entrada con ProviderScope
 ├── app.dart                     # Configuración de MaterialApp
 ├── core/                        # Utilidades y código compartido
+│   ├── config/                  # ⭐ Configuración centralizada
+│   │   ├── environment_config.dart  # Variables de entorno
+│   │   ├── api_config.dart          # Endpoints y configuración API
+│   │   ├── theme_config.dart        # Temas y colores
+│   │   └── app_environment.dart     # Gestión de ambientes
 │   ├── exceptions/              # Excepciones personalizadas
 │   │   └── network_exception.dart
+│   ├── widgets/                 # Widgets core reutilizables
+│   │   └── config_info_widget.dart  # Debug widget de config
 │   └── platform/                # Comunicación con código nativo
 │       └── comment_channel.dart
 ├── features/                    # Módulos por funcionalidad
@@ -34,6 +50,9 @@ lib/
 │               ├── post_content.dart
 │               ├── comment_item.dart
 │               └── comments_section.dart
+└── scripts/                     # ⭐ Scripts de utilidad
+    ├── switch-env.ps1           # Cambio de ambiente (Windows)
+    └── switch-env.sh            # Cambio de ambiente (Unix/Mac)
 ```
 
 ### Principios aplicados
@@ -44,6 +63,54 @@ lib/
 - ✅ **Single Responsibility**: Cada clase con una única responsabilidad
 - ✅ **Atomic Design**: Widgets componibles y reutilizables
 - ✅ **Reactive Programming**: Estado reactivo con Riverpod
+- ✅ **Configuration as Code**: Variables de entorno para flexibilidad
+
+## 🔧 Configuración y Variables de Entorno
+
+Este proyecto implementa una **capa de configuración centralizada** que permite gestionar:
+
+### Variables Disponibles
+
+| Variable | Descripción | Ejemplo |
+|----------|-------------|---------|
+| `API_BASE_URL` | URL base de la API | `https://jsonplaceholder.typicode.com` |
+| `API_TIMEOUT` | Timeout de peticiones (segundos) | `30` |
+| `ENABLE_NETWORK_LOGS` | Logs de red | `true`/`false` |
+| `PRIMARY_COLOR` | Color primario (hex sin #) | `2196F3` |
+| `SECONDARY_COLOR` | Color secundario (hex sin #) | `03DAC6` |
+| `DEFAULT_THEME` | Tema por defecto | `light`/`dark`/`system` |
+| `APP_NAME` | Nombre de la aplicación | `PinApp Social Media` |
+
+### Configuración Rápida
+
+1. **Copia el archivo de ejemplo:**
+   ```bash
+   cp .env.example .env
+   ```
+
+2. **Ajusta las variables según tu entorno** (desarrollo, producción, etc.)
+
+3. **Ejecuta la app:**
+   ```bash
+   flutter pub get
+   flutter run
+   ```
+
+### Cambiar entre Ambientes
+
+**Windows (PowerShell):**
+```powershell
+.\scripts\switch-env.ps1 development
+.\scripts\switch-env.ps1 production
+```
+
+**Unix/Mac:**
+```bash
+./scripts/switch-env.sh development
+./scripts/switch-env.sh production
+```
+
+📖 **[Ver documentación completa de configuración](docs/configuracion_variables_entorno.md)**
 
 ## 🚀 Tecnologías y Dependencias
 
@@ -53,6 +120,7 @@ lib/
 - **Freezed** (2.5.7): Modelos inmutables y union types
 - **HTTP** (1.2.2): Cliente HTTP para consumir APIs
 - **JSON Serializable** (6.8.0): Serialización automática
+- **Flutter Dotenv** (5.2.1): Gestión de variables de entorno
 
 ### Dev Dependencies
 - **Build Runner** (2.4.13): Code generation
@@ -83,13 +151,39 @@ flutter pub get
 dart run build_runner build --delete-conflicting-outputs
 ```
 
-4. **Ejecutar la aplicación**
+4. **Configurar variables de entorno**
 ```bash
-# En modo debug
-flutter run
+# Copiar archivo de ejemplo
+cp .env.example .env
 
-# En modo release
-flutter run --release
+# Editar según necesites o usar valores por defecto
+```
+
+5. **Ejecutar la aplicación**
+
+**Opción A: Desde VS Code (Recomendado)**
+- Presiona `F5` o click en Run > Start Debugging
+- Selecciona el ambiente deseado del dropdown:
+  - 🚀 Development (Default)
+  - 🎯 Staging
+  - 🏭 Production
+  - Y más... (ver `.vscode/launch.json`)
+
+📖 **[Ver guía completa de configuraciones de VS Code](docs/vscode_launch_setup.md)**
+
+**Opción B: Desde Terminal**
+```bash
+# Modo debug (desarrollo)
+flutter run --dart-define=ENVIRONMENT=development
+
+# Staging
+flutter run --dart-define=ENVIRONMENT=staging
+
+# Producción
+flutter run --dart-define=ENVIRONMENT=production
+
+# Release (optimizado)
+flutter run --release --dart-define=ENVIRONMENT=production
 ```
 
 ### Ejecución en plataformas específicas

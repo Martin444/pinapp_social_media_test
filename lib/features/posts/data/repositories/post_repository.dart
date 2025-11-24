@@ -3,13 +3,13 @@ import 'package:http/http.dart' as http;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../models/post_model.dart';
 import '../../../../core/exceptions/network_exception.dart';
+import '../../../../core/config/api_config.dart';
 
 part 'post_repository.g.dart';
 
 /// Repositorio encargado de gestionar la obtención de posts desde la API.
 class PostRepository {
   final http.Client _httpClient;
-  static const String _baseUrl = 'https://jsonplaceholder.typicode.com';
 
   PostRepository(this._httpClient);
 
@@ -19,8 +19,16 @@ class PostRepository {
   /// Throws [ParseException] si hay un error al parsear la respuesta.
   Future<List<Post>> fetchPosts() async {
     try {
-      final response = await _httpClient.get(
-        Uri.parse('$_baseUrl/posts'),
+      final response = await _httpClient
+          .get(
+        Uri.parse(ApiConfig.postsEndpoint),
+        headers: ApiConfig.defaultHeaders,
+      )
+          .timeout(
+        ApiConfig.timeout,
+        onTimeout: () {
+          throw NetworkException('Timeout al obtener posts');
+        },
       );
 
       if (response.statusCode == 200) {
