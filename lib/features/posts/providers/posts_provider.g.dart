@@ -25,6 +25,44 @@ final postsProvider = AutoDisposeFutureProvider<List<Post>>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef PostsRef = AutoDisposeFutureProviderRef<List<Post>>;
+String _$filteredPostsHash() => r'0728222a021a16d19b245cee69bb8128f6b8d5bb';
+
+/// Provider que filtra los posts según el query de búsqueda.
+/// Busca en título y contenido del post (case insensitive).
+///
+/// Copied from [filteredPosts].
+@ProviderFor(filteredPosts)
+final filteredPostsProvider = AutoDisposeFutureProvider<List<Post>>.internal(
+  filteredPosts,
+  name: r'filteredPostsProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$filteredPostsHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef FilteredPostsRef = AutoDisposeFutureProviderRef<List<Post>>;
+String _$searchQueryHash() => r'fd752643bcaf92eb1acf8ed9bec2d5dc498da1ea';
+
+/// Provider para el query de búsqueda.
+/// Permite filtrar posts por título o contenido.
+///
+/// Copied from [SearchQuery].
+@ProviderFor(SearchQuery)
+final searchQueryProvider =
+    AutoDisposeNotifierProvider<SearchQuery, String>.internal(
+  SearchQuery.new,
+  name: r'searchQueryProvider',
+  debugGetCreateSourceHash:
+      const bool.fromEnvironment('dart.vm.product') ? null : _$searchQueryHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef _$SearchQuery = AutoDisposeNotifier<String>;
 String _$postsLikesHash() => r'a9d83b121e93082b8fb12ffa57172b25c74dc9b4';
 
 /// Provider del notifier de likes.

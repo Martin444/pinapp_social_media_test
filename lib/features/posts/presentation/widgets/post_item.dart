@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/post_model.dart';
 import '../../providers/posts_provider.dart';
+import '../screens/post_detail_screen.dart';
 
 /// Widget que representa un ítem individual de post en el listado.
 ///
 /// Muestra el título del post y un ícono indicando si tiene like.
+/// Navega a PostDetailScreen al hacer tap.
 /// Es un componente atómico reutilizable según atomic design.
 class PostItem extends ConsumerWidget {
   final Post post;
@@ -26,14 +28,20 @@ class PostItem extends ConsumerWidget {
           horizontal: 16.0,
           vertical: 8.0,
         ),
-        title: Text(
-          post.title,
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
+        title: Hero(
+          tag: 'post-title-${post.id}',
+          child: Material(
+            color: Colors.transparent,
+            child: Text(
+              post.title,
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 16,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 8.0),
@@ -57,11 +65,10 @@ class PostItem extends ConsumerWidget {
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () {
-          // TODO: Navegar a detalle (Historia 3)
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Post #${post.id} seleccionado'),
-              duration: const Duration(seconds: 1),
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => PostDetailScreen(post: post),
             ),
           );
         },
