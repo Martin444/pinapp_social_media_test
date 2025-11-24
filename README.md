@@ -153,8 +153,16 @@ flutter run -d chrome
   - `CommentsSection` con estados: loading, error, empty, data
   - Manejo de errores con PlatformException
 
-### 🚧 Historia 5: Like en detalle
-*(Siguiente)*
+### ✅ Historia 5: Like en detalle
+- **Botón de like funcional** en AppBar de PostDetailScreen
+- **Sincronización en tiempo real** entre listado y detalle vía `postsLikesProvider`
+- **Animación de feedback**: ScaleTransition al hacer tap (escala 1.0 → 1.3 → 1.0)
+- **Estados visuales claros**:
+  - ❤️ Icono filled rojo cuando tiene like
+  - 🤍 Icono outlined gris cuando no tiene like
+- **Tooltips informativos**: "Me gusta" / "Quitar me gusta"
+- **Persistencia de estado**: Los likes se mantienen al navegar entre pantallas
+- **UX mejorada**: Animación suave de 300ms con curva easeInOut
 
 ## 📁 Estructura de Providers (Riverpod)
 
