@@ -164,6 +164,39 @@ flutter run -d chrome
 - **Persistencia de estado**: Los likes se mantienen al navegar entre pantallas
 - **UX mejorada**: Animación suave de 300ms con curva easeInOut
 
+### ✅ Historia 6: Sincronización de likes
+- **Provider global compartido**: `postsLikesProvider` con estado `Map<int, bool>`
+- **Sincronización automática bidireccional**:
+  - Like en listado → se refleja en detalle inmediatamente
+  - Like en detalle → se refleja en listado al volver
+- **Reactivo con Riverpod**: `ref.watch()` reconstruye widgets automáticamente
+- **Estados independientes**: Cada post tiene su propio estado (key = postId)
+- **Fallback inteligente**: Usa `post.isLiked` inicial si no hay override en el Map
+- **Sin refresh manual**: Los cambios se propagan instantáneamente
+- **Funciona con búsqueda**: Los likes persisten al filtrar/limpiar búsqueda
+- **Documentación de validación**: Casos de prueba en `docs/historia_6_validacion.md`
+
+### ✅ Historia 7: Tests
+- **Cobertura completa**: 34 tests pasando exitosamente
+- **Tests unitarios de modelos**:
+  - `post_model_test.dart`: 8 tests (toJson, fromJson, copyWith, equality, default values)
+  - `comment_model_test.dart`: 7 tests (serialización, copyWith, equality)
+- **Tests de providers (Riverpod)**:
+  - `posts_likes_test.dart`: 9 tests
+  - toggleLike con diferentes estados (false→true, true→false)
+  - Manejo de múltiples posts independientes
+  - Método isLiked con casos edge
+  - Estado persistente a través de operaciones complejas
+- **Widget tests**:
+  - `post_item_test.dart`: 10 tests
+  - Renderizado de UI (títulos, iconos, colores)
+  - Hero animations
+  - Integración con Riverpod (actualización reactiva de likes)
+  - Manejo de edge cases (títulos largos)
+- **Resultados**: `flutter test` → ✅ **34 tests passed**
+- **Infraestructura**: ProviderContainer para testing aislado de providers
+
+
 ## 📁 Estructura de Providers (Riverpod)
 
 ```dart
@@ -203,13 +236,52 @@ Future<List<Comment>> comments(CommentsRef ref, int postId) async
 
 ## 🧪 Testing
 
+### Ejecutar Tests
+
 ```bash
 # Ejecutar todos los tests
 flutter test
 
 # Tests con cobertura
 flutter test --coverage
+
+# Ver reporte de cobertura (requiere lcov)
+genhtml coverage/lcov.info -o coverage/html
 ```
+
+### Suite de Tests (34 tests ✅)
+
+#### Tests Unitarios - Modelos
+- **Post Model** (8 tests):
+  - Creación de instancias
+  - Serialización JSON (toJson/fromJson)
+  - Método copyWith
+  - Equality y hashCode
+  - Valor default de isLiked
+  
+- **Comment Model** (7 tests):
+  - Instanciación con todos los campos
+  - JSON serialization/deserialization
+  - copyWith functionality
+  - Equality operations
+
+#### Tests de Providers
+- **PostsLikes Provider** (9 tests):
+  - Inicialización con estado vacío
+  - Toggle like (false → true, true → false)
+  - Manejo independiente de múltiples posts
+  - Método isLiked con casos edge
+  - Persistencia de estado en operaciones complejas
+
+#### Widget Tests
+- **PostItem Widget** (10 tests):
+  - Renderizado de título y metadata
+  - Estados de like/unlike (iconos, colores, textos)
+  - Hero animation tag verification
+  - Actualización reactiva desde provider
+  - Edge cases (títulos largos, ellipsis)
+  - Estructura de widgets (Card, ListTile, Icons)
+
 
 ## 📝 Decisiones Técnicas
 
@@ -309,6 +381,7 @@ flutter run -d ios
 
 **Martin444**
 - GitHub: [@Martin444](https://github.com/Martin444)
+- Notion: [PinApp Prueba Tecnica](https://www.notion.so/2b506837294f81aa878cd0e360e3d298?v=2b506837294f813da9b3000c4b878780&source=copy_link)
 
 ## 📄 Licencia
 
